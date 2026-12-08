@@ -1,0 +1,23 @@
+{
+  "name": "@repo/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@repo/contracts": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/llm": "workspace:*",
+    "@repo/nexus": "workspace:*",
+    "@repo/providers": "workspace:*",
+    "@repo/runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "pino": "^10.4.0"
+  }
+}
