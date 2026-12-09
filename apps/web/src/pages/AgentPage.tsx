@@ -50,6 +50,16 @@ export default function AgentPage({
           <Row label="State" val={status?.running ? "Investigating" : "Idle"} />
           <Row label="Model" val={status?.model ?? "—"} />
           <Row label="Provider" val={status?.llmProvider ?? "—"} />
+          <Row
+            label="Fallback"
+            val={
+              status
+                ? status.fallbackModel
+                  ? `${status.fallbackModel} · ${status.fallbackProvider ?? ""}`
+                  : "None"
+                : "—"
+            }
+          />
           <Row label="Prompt version" val={status?.promptVersion ?? "—"} />
           <Row
             label="Schedule"

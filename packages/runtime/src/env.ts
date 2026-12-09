@@ -64,6 +64,10 @@ export const llmEnvSchema = z.object({
   LLM_API_KEY: env(requiredString),
   LLM_MODEL: env(requiredString),
   LLM_TIMEOUT_MS: env(z.coerce.number().int().positive().default(60_000)),
+  // Optional second OpenAI-compatible endpoint, used when the primary fails or runs out of credit.
+  LLM_FALLBACK_BASE_URL: env(z.url().optional()),
+  LLM_FALLBACK_API_KEY: env(z.string().trim().min(1).optional()),
+  LLM_FALLBACK_MODEL: env(z.string().trim().min(1).optional()),
 });
 
 export const supabaseEnvSchema = z.object({

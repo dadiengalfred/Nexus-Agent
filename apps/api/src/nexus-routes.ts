@@ -68,6 +68,8 @@ export interface NexusRouteDeps {
     coingeckoPlan: AgentStatus["coingeckoPlan"];
     model: string;
     llmProvider: string;
+    fallbackModel: string | null;
+    fallbackProvider: string | null;
     promptVersion: string;
     /** Bearer token for PUT /v1/settings; null leaves settings read-only over the API. */
     adminToken: string | null;
@@ -187,6 +189,8 @@ export function registerNexusRoutes(app: FastifyInstance, deps: NexusRouteDeps):
       coingeckoPlan: deps.config.coingeckoPlan,
       model: deps.config.model,
       llmProvider: deps.config.llmProvider,
+      fallbackModel: deps.config.fallbackModel,
+      fallbackProvider: deps.config.fallbackProvider,
       promptVersion: deps.config.promptVersion,
       services: { coingecko: service("coingecko"), helius: service("helius"), llm: service("llm") },
       manualCooldownMs: deps.config.manualCooldownMs,

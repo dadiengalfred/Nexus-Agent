@@ -189,6 +189,7 @@ export async function investigate(
     let findings: AgentFindingsType | null = null;
     let abstainReason: string | null = null;
     let agentNote: string | null = null;
+    let agentModel: string | null = null;
 
     await enter("analysis");
     if (risk.coverage < settings.risk.minCoverage) {
@@ -215,6 +216,7 @@ export async function investigate(
       });
       findings = agent.findings;
       agentNote = agent.note;
+      agentModel = agent.model ?? null;
     }
 
     await enter("validate");
@@ -234,7 +236,7 @@ export async function investigate(
       findings,
       abstainReason,
       agentAvailable,
-      model: agentAvailable ? deps.llm.model : null,
+      model: agentAvailable ? (agentModel ?? deps.llm.model) : null,
       promptVersion: PROMPT_VERSION,
       evidenceIds: run.evidence.map((e) => e.id),
       scenarios: scenarioSets,
@@ -254,7 +256,7 @@ export async function investigate(
       metrics,
       toolTrace: run.trace,
       evidence: run.evidence,
-      model: agentAvailable ? deps.llm.model : null,
+      model: agentAvailable ? (agentModel ?? deps.llm.model) : null,
       promptVersion: PROMPT_VERSION,
       assessmentHash: hashAssessment(assessment),
       error: null,
@@ -365,6 +367,8 @@ Rules:
 interface AgentResult {
   findings: AgentFindingsType | null;
   note: string | null;
+  /** The model that answered the accepted turn; differs from the configured one after a fallback. */
+  model?: string;
 }
 
 async function runAgent(
@@ -484,7 +488,7 @@ async function runAgent(
             null,
             false,
           );
-          return { findings: parsed.value, note: null };
+          return { findings: parsed.value, note: null, model: result.model };
         }
         rejections++;
         run.record(

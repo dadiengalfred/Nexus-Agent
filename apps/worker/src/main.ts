@@ -1,5 +1,5 @@
 import { createDb, NexusStore } from "@repo/db";
-import { LlmClient } from "@repo/llm";
+import { createLlm } from "@repo/llm";
 import { CoinGeckoClient, HeliusClient, TelegramClient } from "@repo/providers";
 import {
   coingeckoEnvSchema,
@@ -37,7 +37,10 @@ const jobs = nexusJobs({
   store,
   coingecko: new CoinGeckoClient(env),
   helius: new HeliusClient(env),
-  llm: new LlmClient(env),
+  llm: createLlm(env, {
+    onFallback: ({ primary, fallback, error }) =>
+      logger.warn({ primary, fallback, err: error }, "primary model failed; using fallback"),
+  }),
   logger,
   intervalMinutes: env.NEXUS_INTERVAL_MINUTES,
   pollSeconds: env.NEXUS_POLL_SECONDS,

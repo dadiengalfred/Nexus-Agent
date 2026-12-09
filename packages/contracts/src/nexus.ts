@@ -228,6 +228,9 @@ export const AgentStatus = z.object({
   coingeckoPlan: z.enum(["demo", "pro"]),
   model: z.string(),
   llmProvider: z.string(),
+  /** Model used when the primary fails; null when no fallback is configured. */
+  fallbackModel: z.string().nullable(),
+  fallbackProvider: z.string().nullable(),
   promptVersion: z.string(),
   services: z.object({ coingecko: ServiceStats, helius: ServiceStats, llm: ServiceStats }),
   manualCooldownMs: z.number().int(),

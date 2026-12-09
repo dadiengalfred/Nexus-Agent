@@ -25,7 +25,14 @@ const env = parseEnv(
     .extend(databaseEnvSchema.shape)
     .extend(coingeckoEnvSchema.shape)
     .extend(heliusEnvSchema.shape)
-    .extend(llmEnvSchema.pick({ LLM_BASE_URL: true, LLM_MODEL: true }).shape)
+    .extend(
+      llmEnvSchema.pick({
+        LLM_BASE_URL: true,
+        LLM_MODEL: true,
+        LLM_FALLBACK_BASE_URL: true,
+        LLM_FALLBACK_MODEL: true,
+      }).shape,
+    )
     .extend(nexusEnvSchema.shape),
 );
 const logger = createLogger("api", env);
@@ -54,6 +61,8 @@ const app = await buildApp({
       coingeckoPlan: env.COINGECKO_PLAN,
       model: env.LLM_MODEL,
       llmProvider: new URL(env.LLM_BASE_URL).host,
+      fallbackModel: env.LLM_FALLBACK_MODEL ?? null,
+      fallbackProvider: env.LLM_FALLBACK_BASE_URL ? new URL(env.LLM_FALLBACK_BASE_URL).host : null,
       promptVersion: PROMPT_VERSION,
       adminToken: env.NEXUS_ADMIN_TOKEN ?? null,
     },

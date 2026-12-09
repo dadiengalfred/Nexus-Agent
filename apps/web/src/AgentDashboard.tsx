@@ -335,30 +335,32 @@ export default function AgentDashboard() {
           {page === "holders" && (
             <HoldersPage runs={filtered} status={status} isMobile={isMobile} isPhone={isTablet} />
           )}
-
-          <footer
-            style={{
-              marginTop: 28,
-              padding: "14px 0 4px",
-              borderTop: `1px solid ${C.border2}`,
-              fontSize: 12,
-              color: C.faint,
-              display: "flex",
-              gap: 16,
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-            }}
-          >
-            <span>
-              Market data from{" "}
-              <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
-                CoinGecko
-              </a>{" "}
-              · on-chain data from Helius · {status?.model ?? "model unknown"}
-            </span>
-            <span>Observed data, not financial advice.</span>
-          </footer>
         </div>
+
+        {/* Outside the scroll area so it stays on screen, like the top bar. */}
+        <footer
+          style={{
+            flexShrink: 0,
+            padding: isDrawer ? "8px 12px" : "10px 24px",
+            borderTop: `1px solid ${C.border2}`,
+            background: C.bg,
+            fontSize: 12,
+            color: C.faint,
+            display: "flex",
+            gap: isDrawer ? 4 : 16,
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+          }}
+        >
+          <span>
+            Market data from{" "}
+            <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
+              CoinGecko
+            </a>{" "}
+            · on-chain data from Helius · {status?.model ?? "model unknown"}
+          </span>
+          <span>Observed data, not financial advice.</span>
+        </footer>
       </div>
     </div>
   );

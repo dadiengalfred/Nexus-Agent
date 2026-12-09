@@ -243,6 +243,8 @@ async function setup(store: NexusReadStore = fakeStore(), adminToken: string | n
         coingeckoPlan: "pro",
         model: "test-model",
         llmProvider: "integrate.api.nvidia.com",
+        fallbackModel: null,
+        fallbackProvider: null,
         promptVersion: "nexus-v1",
         adminToken,
       },

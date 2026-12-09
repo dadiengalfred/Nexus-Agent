@@ -29,7 +29,9 @@ export default function ServicesPage({
     {
       name: "LLM",
       plan: status ? `${status.llmProvider} · ${status.model}` : "—",
-      desc: "Plans inspections and writes findings. It never sets the risk score.",
+      desc: status?.fallbackModel
+        ? `Plans inspections and writes findings. It never sets the risk score. Falls back to ${status.fallbackModel} if the primary fails.`
+        : "Plans inspections and writes findings. It never sets the risk score.",
       stats: status?.services.llm,
     },
   ];
