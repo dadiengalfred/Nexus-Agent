@@ -23,8 +23,10 @@ export interface HttpClientOptions {
 }
 
 export interface RequestOptions<T> {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT";
   path: string;
+  /** Per-request headers, e.g. a user's own token; merged over the client defaults. */
+  headers?: Record<string, string>;
   query?: Record<string, QueryValue>;
   body?: unknown;
   schema: z.ZodType<T>;
@@ -90,7 +92,11 @@ export class HttpClient {
     const safeUrl = redactUrl(url);
     const timeout = AbortSignal.timeout(this.#timeoutMs);
     const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
-    const headers: Record<string, string> = { accept: "application/json", ...this.#headers };
+    const headers: Record<string, string> = {
+      accept: "application/json",
+      ...this.#headers,
+      ...options.headers,
+    };
     let body: string | undefined;
     if (options.body !== undefined) {
       headers["content-type"] = "application/json";

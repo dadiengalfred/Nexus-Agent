@@ -14,6 +14,7 @@ import { pino } from "pino";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { buildApp } from "../src/app.ts";
+import type { AuthGate } from "../src/auth.ts";
 import type { NexusReadStore } from "../src/nexus-routes.ts";
 
 const NOW = Date.parse("2026-12-08T12:00:00Z");
@@ -230,6 +231,7 @@ async function setup(store: NexusReadStore = fakeStore(), adminToken: string | n
   return buildApp({
     logger: pino({ level: "silent" }),
     corsOrigins: ["http://localhost:3000"],
+    auth: signedInAdmin,
     coingecko: { ping: async () => ({ gecko_says: "ok" }), plan: "pro" },
     helius: { getSlot: async () => 1, cluster: "mainnet" },
     nexus: {
@@ -478,3 +480,20 @@ describe("nexus routes", () => {
     expect((await app.inject({ url: "/v1/alerts?kind=nope" })).statusCode).toBe(400);
   });
 });
+
+// These tests cover the routes behind the gate; test/auth.test.ts covers the gate itself.
+const signedInAdmin: AuthGate = {
+  authenticate: async () => ({ id: "u1", email: "admin@example.com", role: "admin" }),
+  signIn: async () => {
+    throw new Error("not used");
+  },
+  refresh: async () => {
+    throw new Error("not used");
+  },
+  signUp: async () => {
+    throw new Error("not used");
+  },
+  changePassword: async () => {
+    throw new Error("not used");
+  },
+};

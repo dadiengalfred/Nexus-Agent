@@ -1,6 +1,7 @@
 import { pino } from "pino";
 import { describe, expect, it, vi } from "vitest";
 import { buildApp } from "../src/app.ts";
+import type { AuthGate } from "../src/auth.ts";
 
 function setup(overrides: { ping?: () => Promise<{ gecko_says: string }> } = {}) {
   let clock = 1_000_000;
@@ -9,6 +10,7 @@ function setup(overrides: { ping?: () => Promise<{ gecko_says: string }> } = {})
   const appPromise = buildApp({
     logger: pino({ level: "silent" }),
     corsOrigins: ["http://localhost:3000"],
+    auth: signedInAdmin,
     coingecko: { ping, plan: "demo" },
     helius: { getSlot, cluster: "mainnet" },
     now: () => clock,
@@ -76,3 +78,20 @@ describe("api", () => {
     });
   });
 });
+
+// These tests cover the routes behind the gate; test/auth.test.ts covers the gate itself.
+const signedInAdmin: AuthGate = {
+  authenticate: async () => ({ id: "u1", email: "admin@example.com", role: "admin" }),
+  signIn: async () => {
+    throw new Error("not used");
+  },
+  refresh: async () => {
+    throw new Error("not used");
+  },
+  signUp: async () => {
+    throw new Error("not used");
+  },
+  changePassword: async () => {
+    throw new Error("not used");
+  },
+};

@@ -1,0 +1,547 @@
+/* Sign-in page only. Every selector is scoped under .nx-login so nothing leaks into the dashboard. */
+
+@property --angle-1 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -75deg;
+}
+@property --angle-2 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -45deg;
+}
+
+.nx-login {
+  --background: #0c0d0f;
+  --foreground: #ececee;
+  --muted: #959aa3;
+  --faint: #6f747d;
+  --accent: #f97316;
+  --danger: #f0524f;
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.nx-login-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+.nx-login .nx-float1 {
+  animation: nx-float1 20s ease-in-out infinite;
+}
+.nx-login .nx-float2 {
+  animation: nx-float2 25s ease-in-out infinite;
+}
+@keyframes nx-float1 {
+  50% {
+    transform: translate(-10px, 10px);
+  }
+}
+@keyframes nx-float2 {
+  50% {
+    transform: translate(10px, -10px);
+  }
+}
+
+.nx-login-brand {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+@media (min-width: 768px) {
+  .nx-login-brand {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+.nx-login-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nx-login-main {
+  position: relative;
+  z-index: 10;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 72px 0 32px;
+}
+
+.nx-login-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.nx-login-title h1 {
+  margin: 0;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-size: clamp(34px, 8vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.nx-login-title p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.nx-login-form {
+  width: min(300px, 100%);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.nx-login-field {
+  position: relative;
+  width: 100%;
+}
+.nx-login-label {
+  position: absolute;
+  top: -22px;
+  left: 16px;
+  z-index: 10;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.nx-login-icon {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  width: 40px;
+  padding-left: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: oklch(from var(--foreground) l c h / 80%);
+}
+.nx-login .glass-input input {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 15px;
+}
+.nx-login .glass-input input::placeholder {
+  color: oklch(from var(--foreground) l c h / 55%);
+}
+.nx-login-action {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.nx-login-reveal {
+  display: flex;
+  padding: 6px;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  color: oklch(from var(--foreground) l c h / 80%);
+  cursor: pointer;
+}
+.nx-login-reveal:hover {
+  color: var(--foreground);
+}
+
+.nx-login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: -14px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--danger);
+}
+.nx-login-error svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.nx-login-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: oklch(from var(--foreground) l c h / 70%);
+  cursor: pointer;
+}
+.nx-login-back:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.nx-login-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.nx-login-switch {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.nx-login-switch:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.nx-login .nx-spin {
+  animation: nx-spin 1s linear infinite;
+}
+@keyframes nx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.nx-login :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Keep browser autofill from painting a light box over the glass input. */
+.nx-login input:-webkit-autofill,
+.nx-login input:-webkit-autofill:hover,
+.nx-login input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 30px transparent inset;
+  -webkit-text-fill-color: var(--foreground);
+  caret-color: var(--foreground);
+  transition: background-color 5000s ease-in-out 0s;
+}
+.nx-login input[type="password"]::-ms-reveal {
+  display: none;
+}
+
+/* --- Glass button --- */
+.nx-login .glass-button-wrap {
+  --anim-time: 400ms;
+  --anim-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --border-width: clamp(1px, 0.0625em, 4px);
+  position: relative;
+  z-index: 2;
+  border-radius: 9999px;
+  transform-style: preserve-3d;
+  transition: transform var(--anim-time) var(--anim-ease);
+}
+.nx-login .glass-button-wrap:has(.glass-button:active:not(:disabled)) {
+  transform: rotateX(25deg);
+}
+.nx-login .glass-button-shadow {
+  --shadow-cutoff-fix: 2em;
+  position: absolute;
+  width: calc(100% + var(--shadow-cutoff-fix));
+  height: calc(100% + var(--shadow-cutoff-fix));
+  top: calc(0% - var(--shadow-cutoff-fix) / 2);
+  left: calc(0% - var(--shadow-cutoff-fix) / 2);
+  filter: blur(clamp(2px, 0.125em, 12px));
+  transition: filter var(--anim-time) var(--anim-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+.nx-login .glass-button-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    oklch(from var(--foreground) l c h / 20%),
+    oklch(from var(--foreground) l c h / 10%)
+  );
+  width: calc(100% - var(--shadow-cutoff-fix) - 0.25em);
+  height: calc(100% - var(--shadow-cutoff-fix) - 0.25em);
+  top: calc(var(--shadow-cutoff-fix) - 0.5em);
+  left: calc(var(--shadow-cutoff-fix) - 0.875em);
+  padding: 0.125em;
+  box-sizing: border-box;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: all var(--anim-time) var(--anim-ease);
+}
+.nx-login .glass-button {
+  position: relative;
+  z-index: 10;
+  isolation: isolate;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(clamp(1px, 0.125em, 4px));
+  transition: all var(--anim-time) var(--anim-ease);
+  background: linear-gradient(
+    -75deg,
+    oklch(from var(--background) l c h / 5%),
+    oklch(from var(--background) l c h / 20%),
+    oklch(from var(--background) l c h / 5%)
+  );
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
+    inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
+    0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
+    0 0 0.1em 0.25em inset oklch(from var(--background) l c h / 20%);
+}
+.nx-login .glass-button:disabled {
+  cursor: wait;
+}
+.nx-login .glass-button:hover:not(:disabled) {
+  transform: scale(0.975);
+  backdrop-filter: blur(0.01em);
+}
+.nx-login .glass-button-text {
+  position: relative;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  color: oklch(from var(--foreground) l c h / 90%);
+  transition: all var(--anim-time) var(--anim-ease);
+}
+.nx-login .glass-button-text::after {
+  content: "";
+  position: absolute;
+  width: calc(100% - var(--border-width));
+  height: calc(100% - var(--border-width));
+  top: calc(0% + var(--border-width) / 2);
+  left: calc(0% + var(--border-width) / 2);
+  box-sizing: border-box;
+  border-radius: 9999px;
+  overflow: clip;
+  background: linear-gradient(
+    var(--angle-2),
+    transparent 0%,
+    oklch(from var(--background) l c h / 50%) 40% 50%,
+    transparent 55%
+  );
+  z-index: 3;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition:
+    background-position calc(var(--anim-time) * 1.25) var(--anim-ease),
+    --angle-2 calc(var(--anim-time) * 1.25) var(--anim-ease);
+}
+.nx-login .glass-button:hover .glass-button-text::after {
+  background-position: 25% 50%;
+}
+.nx-login .glass-button:active .glass-button-text::after {
+  background-position: 50% 15%;
+  --angle-2: -15deg;
+}
+.nx-login .glass-button::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 9999px;
+  width: calc(100% + var(--border-width));
+  height: calc(100% + var(--border-width));
+  top: calc(0% - var(--border-width) / 2);
+  left: calc(0% - var(--border-width) / 2);
+  padding: var(--border-width);
+  box-sizing: border-box;
+  background:
+    conic-gradient(
+      from var(--angle-1) at 50% 50%,
+      oklch(from var(--foreground) l c h / 50%) 0%,
+      transparent 5% 40%,
+      oklch(from var(--foreground) l c h / 50%) 50%,
+      transparent 60% 95%,
+      oklch(from var(--foreground) l c h / 50%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(from var(--background) l c h / 50%),
+      oklch(from var(--background) l c h / 50%)
+    );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition:
+    all var(--anim-time) var(--anim-ease),
+    --angle-1 500ms ease;
+  pointer-events: none;
+}
+.nx-login .glass-button:hover::after {
+  --angle-1: -125deg;
+}
+.nx-login .glass-button-wrap:has(.glass-button:hover) .glass-button-shadow {
+  filter: blur(clamp(2px, 0.0625em, 6px));
+}
+@media (hover: none) and (pointer: coarse) {
+  .nx-login .glass-button::after,
+  .nx-login .glass-button:hover::after {
+    --angle-1: -75deg;
+  }
+}
+
+/* --- Glass input --- */
+.nx-login .glass-input-wrap {
+  position: relative;
+  z-index: 2;
+  border-radius: 9999px;
+  transform-style: preserve-3d;
+}
+.nx-login .glass-input {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  backdrop-filter: blur(clamp(1px, 0.125em, 4px));
+  transition: all 400ms cubic-bezier(0.25, 1, 0.5, 1);
+  background: linear-gradient(
+    -75deg,
+    oklch(from var(--background) l c h / 5%),
+    oklch(from var(--background) l c h / 20%),
+    oklch(from var(--background) l c h / 5%)
+  );
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
+    inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
+    0 0.25em 0.125em -0.125em oklch(from var(--foreground) l c h / 20%),
+    0 0 0.1em 0.25em inset oklch(from var(--background) l c h / 20%);
+}
+.nx-login .glass-input-wrap:focus-within .glass-input {
+  backdrop-filter: blur(0.01em);
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--foreground) l c h / 5%),
+    inset 0 -0.125em 0.125em oklch(from var(--background) l c h / 50%),
+    0 0.15em 0.05em -0.1em oklch(from var(--foreground) l c h / 25%),
+    0 0 0.05em 0.1em inset oklch(from var(--background) l c h / 50%);
+}
+.nx-login .glass-input::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: 9999px;
+  padding: clamp(1px, 0.0625em, 4px);
+  box-sizing: border-box;
+  background:
+    conic-gradient(
+      from var(--angle-1) at 50% 50%,
+      oklch(from var(--foreground) l c h / 50%) 0%,
+      transparent 5% 40%,
+      oklch(from var(--foreground) l c h / 50%) 50%,
+      transparent 60% 95%,
+      oklch(from var(--foreground) l c h / 50%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      oklch(from var(--background) l c h / 50%),
+      oklch(from var(--background) l c h / 50%)
+    );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition:
+    all 400ms cubic-bezier(0.25, 1, 0.5, 1),
+    --angle-1 500ms ease;
+  pointer-events: none;
+}
+.nx-login .glass-input-wrap:focus-within .glass-input::after {
+  --angle-1: -125deg;
+}
+.nx-login .glass-input-text-area {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.nx-login .glass-input-text-area::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: clamp(1px, 0.0625em, 4px);
+  border-radius: 9999px;
+  overflow: clip;
+  background: linear-gradient(
+    var(--angle-2),
+    transparent 0%,
+    oklch(from var(--background) l c h / 50%) 40% 50%,
+    transparent 55%
+  );
+  z-index: 3;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: background-position 500ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nx-login .glass-input-wrap:focus-within .glass-input-text-area::after {
+  background-position: 25% 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-login .nx-float1,
+  .nx-login .nx-float2 {
+    animation: none;
+  }
+}

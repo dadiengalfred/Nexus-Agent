@@ -13,8 +13,10 @@ import {
   onShutdown,
   parseEnv,
   runtimeEnvSchema,
+  supabaseEnvSchema,
 } from "@repo/runtime";
 import { buildApp } from "./app.ts";
+import { createSupabaseAuth } from "./auth.ts";
 import { cached } from "./cached.ts";
 
 loadRootEnvFile();
@@ -23,6 +25,7 @@ const env = parseEnv(
   runtimeEnvSchema
     .extend(apiEnvSchema.shape)
     .extend(databaseEnvSchema.shape)
+    .extend(supabaseEnvSchema.pick({ SUPABASE_URL: true, SUPABASE_PUBLISHABLE_KEY: true }).shape)
     .extend(coingeckoEnvSchema.shape)
     .extend(heliusEnvSchema.shape)
     .extend(
@@ -45,6 +48,11 @@ const app = await buildApp({
   corsOrigins: env.API_CORS_ORIGINS,
   coingecko,
   helius,
+  auth: createSupabaseAuth({
+    supabaseUrl: env.SUPABASE_URL,
+    publishableKey: env.SUPABASE_PUBLISHABLE_KEY,
+    adminToken: env.NEXUS_ADMIN_TOKEN ?? null,
+  }),
   nexus: {
     store: new NexusStore(sql),
     // The dashboard polls every few seconds; upstream lookups are cached so polling is free.

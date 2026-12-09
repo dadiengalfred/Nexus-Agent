@@ -7,6 +7,7 @@ import { C, FONT, PHASES, riskLevel, setRiskBands } from "./components/ui/Shared
 import { useAlerts } from "./lib/alerts.ts";
 import { ApiRequestError, api } from "./lib/api.ts";
 import { toUiRuns } from "./lib/runs.ts";
+import { useSession } from "./lib/session.ts";
 import AgentPage from "./pages/AgentPage.tsx";
 import AlertsPage from "./pages/AlertsPage.tsx";
 import GapsPage from "./pages/GapsPage.tsx";
@@ -14,6 +15,7 @@ import HoldersPage from "./pages/HoldersPage.tsx";
 import MarketsPage from "./pages/MarketsPage.tsx";
 import OverviewPage, { type RiskFilter } from "./pages/OverviewPage.tsx";
 import PositionPage from "./pages/PositionPage.tsx";
+import ProfilePage from "./pages/ProfilePage.tsx";
 import RunsPage from "./pages/RunsPage.tsx";
 import ServicesPage from "./pages/ServicesPage.tsx";
 
@@ -21,6 +23,7 @@ const POLL_INTERVAL = 3000;
 const MARKETS_INTERVAL = 30_000;
 
 export default function AgentDashboard() {
+  const session = useSession();
   const [page, setPage] = useState<PageId>("dashboard");
   const { alerts, unread, seenId, markSeen } = useAlerts();
   const [rawRuns, setRawRuns] = useState<RunSummary[]>([]);
@@ -115,6 +118,10 @@ export default function AgentDashboard() {
 
   const handleForceRun = async () => {
     if (running || triggering) return;
+    if (session?.user.role === "viewer") {
+      setNotice("This account is view-only");
+      return;
+    }
     setTriggering(true);
     try {
       const started = await api.startRun();
@@ -216,6 +223,7 @@ export default function AgentDashboard() {
           notice={notice}
           unreadAlerts={unread}
           onOpenAlerts={() => setPage("alerts")}
+          onOpenProfile={() => setPage("profile")}
         />
 
         <div
@@ -332,6 +340,7 @@ export default function AgentDashboard() {
             <PositionPage markets={markets} isMobile={isMobile} isPhone={isTablet} />
           )}
           {page === "services" && <ServicesPage status={status} isMobile={isMobile} />}
+          {page === "profile" && <ProfilePage isMobile={isMobile} />}
           {page === "holders" && (
             <HoldersPage runs={filtered} status={status} isMobile={isMobile} isPhone={isTablet} />
           )}

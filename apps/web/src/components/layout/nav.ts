@@ -9,7 +9,8 @@ export type PageId =
   | "holders"
   | "position"
   | "gaps"
-  | "alerts";
+  | "alerts"
+  | "profile";
 
 export interface NavItem {
   id: PageId;
@@ -45,3 +46,7 @@ export const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 
 export const NAV: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+/** Title for the top bar; Profile is reached from the account menu, not the sidebar. */
+export const pageLabel = (page: PageId) =>
+  page === "profile" ? "Profile" : (NAV.find((n) => n.id === page)?.label ?? "");

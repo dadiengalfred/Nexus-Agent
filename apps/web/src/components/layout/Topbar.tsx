@@ -1,6 +1,7 @@
 import Icon from "../ui/Icon.tsx";
 import { Button, bareButton, C } from "../ui/Shared.tsx";
-import { NAV, type PageId } from "./nav.ts";
+import AccountMenu from "./AccountMenu.tsx";
+import { type PageId, pageLabel } from "./nav.ts";
 
 interface TopbarProps {
   page: PageId;
@@ -15,6 +16,7 @@ interface TopbarProps {
   notice: string | null;
   unreadAlerts: number;
   onOpenAlerts: () => void;
+  onOpenProfile: () => void;
 }
 
 const fmtCd = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -32,6 +34,7 @@ export default function Topbar({
   notice,
   unreadAlerts,
   onOpenAlerts,
+  onOpenProfile,
 }: TopbarProps) {
   const searchable = page === "dashboard" || page === "runs";
   return (
@@ -59,7 +62,7 @@ export default function Topbar({
           </button>
         )}
         <h1 style={{ fontSize: 16, fontWeight: 600, color: C.text, whiteSpace: "nowrap" }}>
-          {NAV.find((n) => n.id === page)?.label}
+          {pageLabel(page)}
         </h1>
       </div>
 
@@ -182,6 +185,7 @@ export default function Topbar({
           <Icon name="play" size={13} />
           {isMobile ? "Run" : running ? "Running…" : "Run investigation"}
         </Button>
+        <AccountMenu onOpenProfile={onOpenProfile} />
       </div>
     </header>
   );
