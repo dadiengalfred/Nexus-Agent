@@ -1,14 +1,26 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import AgentDashboard from "./AgentDashboard.tsx";
+import { navigate, useRoute } from "./lib/route.ts";
 import { useSession } from "./lib/session.ts";
 import LoginPage from "./pages/LoginPage.tsx";
+import LandingPage from "./pages/landing/LandingPage.tsx";
 import "./index.css";
 
 function App() {
   const session = useSession();
+  const route = useRoute();
+  const authRoute = route === "login" || route === "signup";
+
+  useEffect(() => {
+    // Signed in on a sign-in URL: move to the dashboard so refresh and back behave.
+    if (session && authRoute) navigate("app", { replace: true });
+  }, [session, authRoute]);
+
+  if (route === "landing") return <LandingPage />;
   // Keyed by user so signing in as someone else starts from a clean dashboard state.
-  return session ? <AgentDashboard key={session.user.id} /> : <LoginPage />;
+  if (session) return <AgentDashboard key={session.user.id} />;
+  return <LoginPage initialMode={route === "signup" ? "signup" : "signin"} />;
 }
 
 const root = document.getElementById("root");

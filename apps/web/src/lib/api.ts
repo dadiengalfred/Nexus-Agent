@@ -10,6 +10,7 @@ import {
   SettingsRecord,
 } from "@repo/contracts";
 import { z } from "zod";
+import { navigate } from "./route.ts";
 import { accessToken, Session, setSession } from "./session.ts";
 
 export const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:4000";
@@ -85,7 +86,10 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ currentPassword, newPassword }),
     }),
-  signOut: () => setSession(null),
+  signOut: () => {
+    setSession(null);
+    navigate("landing", { replace: true });
+  },
   runs: () => request("/v1/runs?limit=500", z.array(RunSummary)),
   run: (id: number) => request(`/v1/runs/${id}`, RunDetail),
   status: () => request("/v1/status", AgentStatus),

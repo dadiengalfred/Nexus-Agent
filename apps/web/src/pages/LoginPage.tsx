@@ -2,6 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Loader, Lock, Mail } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.ts";
+import { hrefOf, navigate, replaceUrl } from "../lib/route.ts";
 import "./login.css";
 
 type Mode = "signin" | "signup";
@@ -239,8 +240,8 @@ function PasswordField({
   );
 }
 
-export default function LoginPage() {
-  const [mode, setMode] = useState<Mode>("signin");
+export default function LoginPage({ initialMode = "signin" }: { initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -291,7 +292,9 @@ export default function LoginPage() {
   }
 
   function switchMode() {
-    setMode((m) => (m === "signin" ? "signup" : "signin"));
+    const next = mode === "signin" ? "signup" : "signin";
+    replaceUrl(next === "signup" ? "signup" : "login");
+    setMode(next);
     setStep("email");
     setPassword("");
     setConfirm("");
@@ -305,10 +308,17 @@ export default function LoginPage() {
       <div className="nx-login">
         <Background />
 
-        <div className="nx-login-brand">
+        <a
+          className="nx-login-brand"
+          href={hrefOf("landing")}
+          onClick={(e) => {
+            e.preventDefault();
+            navigate("landing");
+          }}
+        >
           <div className="nx-login-logo">N</div>
           <span>Nexus</span>
-        </div>
+        </a>
 
         <main className="nx-login-main">
           <AnimatePresence mode="wait">
