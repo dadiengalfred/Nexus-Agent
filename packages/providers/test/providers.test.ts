@@ -1,7 +1,7 @@
 import { UpstreamError } from "@repo/http";
 import { describe, expect, it, vi } from "vitest";
 import { CoinGeckoClient } from "../src/coingecko.ts";
-import { HeliusClient } from "../src/helius.ts";
+import { HeliusClient, SYSTEM_PROGRAM, TOKEN_PROGRAMS } from "../src/helius.ts";
 
 const json = (body: unknown) => new Response(JSON.stringify(body));
 const noSleep = async () => {};
@@ -115,5 +115,115 @@ describe("HeliusClient", () => {
       fetch: async () => json({ jsonrpc: "2.0", id: 1, result: { value: "nope" } }),
     });
     await expect(client.getTokenLargestAccounts("mint")).rejects.toMatchObject({ kind: "schema" });
+  });
+
+  const parsedAccount = (mint: string, owner: string, amount: string) => ({
+    program: "spl-token",
+    parsed: {
+      type: "account",
+      info: { mint, owner, tokenAmount: { amount, decimals: 6, uiAmountString: "x" } },
+    },
+  });
+
+  it("reads a wallet's token accounts and keeps raw amounts as strings", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      json({
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          context: { slot: 7 },
+          value: [
+            {
+              pubkey: "acc1",
+              account: {
+                data: parsedAccount("mintA", "wallet", "18446744073709551615"),
+                owner: "Tokenkeg",
+              },
+            },
+            {
+              pubkey: "acc2",
+              account: {
+                data: { program: "x", parsed: { type: "mint", info: {} } },
+                owner: "Tokenkeg",
+              },
+            },
+          ],
+        },
+      }),
+    );
+    const client = new HeliusClient(env, { fetch: fetchImpl, sleep: noSleep });
+    const result = await client.getTokenAccountsByOwner("wallet", TOKEN_PROGRAMS.spl);
+    expect(result).toEqual({
+      slot: 7,
+      accounts: [
+        {
+          address: "acc1",
+          mint: "mintA",
+          owner: "wallet",
+          amount: "18446744073709551615",
+          decimals: 6,
+          program: "Tokenkeg",
+        },
+      ],
+    });
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body)).params).toEqual([
+      "wallet",
+      { programId: TOKEN_PROGRAMS.spl },
+      { encoding: "jsonParsed", commitment: "confirmed" },
+    ]);
+  });
+
+  it("returns lamports as bigint", async () => {
+    const client = new HeliusClient(env, {
+      sleep: noSleep,
+      fetch: async () =>
+        json({ jsonrpc: "2.0", id: 1, result: { context: { slot: 3 }, value: 1500000000 } }),
+    });
+    await expect(client.getBalance("wallet")).resolves.toEqual({ lamports: 1500000000n, slot: 3 });
+  });
+
+  it("reads account programs without fetching account data", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () =>
+      json({
+        jsonrpc: "2.0",
+        id: 1,
+        result: {
+          context: { slot: 1 },
+          value: [{ owner: SYSTEM_PROGRAM, lamports: 5 }, null],
+        },
+      }),
+    );
+    const client = new HeliusClient(env, { fetch: fetchImpl, sleep: noSleep });
+    await expect(client.getAccountPrograms(["wallet", "pda"])).resolves.toEqual([
+      { address: "wallet", program: SYSTEM_PROGRAM },
+      { address: "pda", program: null },
+    ]);
+    expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body)).params[1]).toMatchObject({
+      dataSlice: { offset: 0, length: 0 },
+    });
+  });
+
+  it("resolves token account owners and marks unknown accounts as null", async () => {
+    const client = new HeliusClient(env, {
+      sleep: noSleep,
+      fetch: async () =>
+        json({
+          jsonrpc: "2.0",
+          id: 1,
+          result: {
+            context: { slot: 1 },
+            value: [
+              { owner: "Tokenkeg", data: parsedAccount("m", "holder1", "5") },
+              null,
+              { owner: "System", data: ["", "base64"] },
+            ],
+          },
+        }),
+    });
+    await expect(client.getTokenAccountOwners(["a", "b", "c"])).resolves.toEqual([
+      { address: "a", owner: "holder1" },
+      { address: "b", owner: null },
+      { address: "c", owner: null },
+    ]);
   });
 });
