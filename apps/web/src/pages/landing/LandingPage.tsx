@@ -149,12 +149,6 @@ function Hero() {
   return (
     <section className="lp-hero" id="top">
       <div className="lp-hero-glow" aria-hidden="true" />
-      <Reveal onLoad>
-        <span className="lp-badge">
-          <span className="lp-pulse" aria-hidden="true" />
-          Live on Solana mainnet · a new investigation every 10 minutes
-        </span>
-      </Reveal>
       <Reveal onLoad delay={0.08}>
         <h1>
           Price alerts tell you what moved.
