@@ -4,6 +4,7 @@ import type { CoinGeckoClient, HeliusClient } from "@repo/providers";
 import type { Logger } from "@repo/runtime";
 import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyReply } from "fastify";
 import { z } from "zod";
+import { type AdminRouteDeps, registerAdminRoutes } from "./admin-routes.ts";
 import { AuthError, type AuthGate } from "./auth.ts";
 import { type NexusRouteDeps, registerNexusRoutes } from "./nexus-routes.ts";
 
@@ -17,6 +18,8 @@ export interface AppDeps {
   auth: AuthGate;
   /** Agent dashboard routes; omitted in tests that only cover the base app. */
   nexus?: NexusRouteDeps;
+  /** Internal admin panel routes; omitted in tests that only cover the base app. */
+  admin?: AdminRouteDeps;
 }
 
 type ProviderStatus =
@@ -127,6 +130,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
 
   if (deps.nexus) registerNexusRoutes(app, deps.nexus);
+  if (deps.admin) registerAdminRoutes(app, deps.auth, deps.admin);
 
   return app;
 }

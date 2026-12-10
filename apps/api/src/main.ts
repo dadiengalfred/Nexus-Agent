@@ -1,4 +1,4 @@
-import { createDb, NexusStore } from "@repo/db";
+import { AdminStore, createDb, NexusStore } from "@repo/db";
 import { PROMPT_VERSION } from "@repo/nexus";
 import { CoinGeckoClient, HeliusClient } from "@repo/providers";
 import {
@@ -76,6 +76,7 @@ const app = await buildApp({
     },
     now: Date.now,
   },
+  admin: { store: new AdminStore(sql), adminEmails: env.NEXUS_ADMIN_EMAILS, now: Date.now },
 });
 
 onShutdown(logger, async () => {

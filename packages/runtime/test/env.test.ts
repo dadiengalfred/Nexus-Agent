@@ -84,6 +84,14 @@ describe("parseEnv", () => {
       API_HOST: "127.0.0.1",
       API_PORT: 4000,
       API_CORS_ORIGINS: ["http://a.test", "http://b.test"],
+      NEXUS_ADMIN_EMAILS: [],
     });
+  });
+
+  it("lowercases and splits admin panel emails", () => {
+    expect(
+      parseEnv(apiEnvSchema, { NEXUS_ADMIN_EMAILS: " Owner@Example.com ,ops@example.com," })
+        .NEXUS_ADMIN_EMAILS,
+    ).toEqual(["owner@example.com", "ops@example.com"]);
   });
 });
