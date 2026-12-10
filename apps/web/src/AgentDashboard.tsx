@@ -362,11 +362,15 @@ export default function AgentDashboard() {
           }}
         >
           <span>
-            Market data from{" "}
+            Data provided by{" "}
             <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">
               CoinGecko
             </a>{" "}
-            · on-chain data from Helius · {status?.model ?? "model unknown"}
+            · On-chain data provided by{" "}
+            <a href="https://www.geckoterminal.com" target="_blank" rel="noopener noreferrer">
+              GeckoTerminal
+            </a>{" "}
+            · holders from Helius · {status?.model ?? "model unknown"}
           </span>
           <span>Observed data, not financial advice.</span>
         </footer>
