@@ -129,6 +129,22 @@ describe("auth gate", () => {
     const payload = { email: "a@example.com", password: "pw" };
     expect((await wrong.inject({ ...login, payload })).statusCode).toBe(401);
 
+    // A rejected server key is not the user's fault and must not read as a wrong password.
+    for (const status of [401, 403]) {
+      const badKey = await setup({ status, body: { message: "Invalid API key" } }).app;
+      const res = await badKey.inject({ ...login, payload });
+      expect(res.statusCode).toBe(502);
+      expect(res.json().error.message).toMatch(/misconfigured/);
+      const signupRes = await (
+        await setup(undefined, { status, body: { message: "Invalid API key" } }).app
+      ).inject({
+        method: "POST",
+        url: "/v1/auth/signup",
+        payload: { ...payload, password: "long-enough" },
+      });
+      expect(signupRes.statusCode).toBe(502);
+    }
+
     const access = await sign({});
     const noRole = await setup({
       status: 200,

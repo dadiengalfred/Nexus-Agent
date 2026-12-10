@@ -1,5 +1,5 @@
 import type { Provenance } from "@repo/contracts";
-import { HttpClient, type HttpClientOptions, RateLimiter } from "@repo/http";
+import { HttpClient, type HttpClientOptions, RateLimiter, UpstreamError } from "@repo/http";
 import type { CoingeckoEnv } from "@repo/runtime";
 import { z } from "zod";
 
@@ -63,7 +63,32 @@ const OnchainPool = z.object({
 
 const OnchainPools = z.object({ data: z.array(OnchainPool) });
 
+/** One market on one exchange. Depth fields are the USD within 2% of the last price. */
+const CoinTicker = z.looseObject({
+  base: z.string(),
+  target: z.string(),
+  market: z.looseObject({ identifier: z.string(), name: z.string() }),
+  converted_volume: z.looseObject({ usd: z.number().nullable().optional() }).optional(),
+  cost_to_move_up_usd: z.number().nullable().optional(),
+  cost_to_move_down_usd: z.number().nullable().optional(),
+  is_anomaly: z.boolean().nullable().optional(),
+  is_stale: z.boolean().nullable().optional(),
+});
+const CoinTickers = z.object({ tickers: z.array(CoinTicker) });
+const Exchange = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  trust_score: z.number().nullable(),
+});
+
 export type OnchainToken = z.infer<typeof OnchainToken>["data"];
+export type CoinTicker = z.infer<typeof CoinTicker>;
+export type Exchange = z.infer<typeof Exchange>;
+export interface CoinRef {
+  id: string;
+  /** CoinGecko's category names, e.g. "Stablecoins". */
+  categories: string[];
+}
 export type OnchainPool = z.infer<typeof OnchainPool>;
 
 export interface Observed<T> {
@@ -134,6 +159,61 @@ export class CoinGeckoClient {
       data: response.data,
       provenance: provenance(`onchain/networks/${network}/tokens/multi`, fetchedAt),
     };
+  }
+
+  /** CoinGecko's coin for a token contract (id and categories), or null when it is not listed. */
+  async coinByContract(platform: string, address: string): Promise<CoinRef | null> {
+    const path = `coins/${encodeURIComponent(platform)}/contract/${encodeURIComponent(address)}`;
+    try {
+      const coin = await this.#http.request({
+        path,
+        // Only the id is needed; skip the heavy sections of the coin document.
+        query: {
+          localization: "false",
+          tickers: "false",
+          market_data: "false",
+          community_data: "false",
+          developer_data: "false",
+          sparkline: "false",
+        },
+        schema: z.looseObject({
+          id: z.string(),
+          categories: z.array(z.string().nullable()).nullable().optional(),
+        }),
+      });
+      return {
+        id: coin.id,
+        categories: (coin.categories ?? []).filter((c): c is string => typeof c === "string"),
+      };
+    } catch (error) {
+      if (error instanceof UpstreamError && error.kind === "http" && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** The coin's 100 highest-volume markets, with order-book depth where CoinGecko has it. */
+  async coinTickers(coinId: string): Promise<Observed<CoinTicker[]>> {
+    const path = `coins/${encodeURIComponent(coinId)}/tickers`;
+    const fetchedAt = new Date().toISOString();
+    const response = await this.#http.request({
+      path,
+      query: { depth: "true", order: "volume_desc" },
+      schema: CoinTickers,
+    });
+    return { data: response.tickers, provenance: provenance(path, fetchedAt) };
+  }
+
+  /** Exchanges with CoinGecko's trust score (1–10), highest first. */
+  async exchanges(): Promise<Observed<Exchange[]>> {
+    const fetchedAt = new Date().toISOString();
+    const data = await this.#http.request({
+      path: "exchanges",
+      query: { per_page: "250", page: "1" },
+      schema: z.array(Exchange),
+    });
+    return { data, provenance: provenance("exchanges", fetchedAt) };
   }
 
   async onchainTokenPools(network: string, address: string): Promise<Observed<OnchainPool[]>> {

@@ -7,6 +7,53 @@ const json = (body: unknown) => new Response(JSON.stringify(body));
 const noSleep = async () => {};
 
 describe("CoinGeckoClient", () => {
+  it("finds a coin and its categories by contract, null when CoinGecko does not list it", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      String(url).includes("/contract/known")
+        ? json({ id: "usd-coin", name: "USDC", categories: ["Stablecoins", null] })
+        : new Response('{"error":"coin not found"}', { status: 404 }),
+    );
+    const client = new CoinGeckoClient(
+      { COINGECKO_API_KEY: "k", COINGECKO_PLAN: "pro" },
+      { fetch: fetchImpl, sleep: noSleep },
+    );
+    expect(await client.coinByContract("solana", "known")).toEqual({
+      id: "usd-coin",
+      categories: ["Stablecoins"],
+    });
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain("tickers=false");
+    expect(await client.coinByContract("solana", "unknown")).toBeNull();
+  });
+
+  it("reads exchange tickers with depth and exchange trust scores", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async (url) =>
+      String(url).includes("/tickers")
+        ? json({
+            name: "Pyth",
+            tickers: [
+              {
+                base: "PYTH",
+                target: "USDT",
+                market: { identifier: "binance", name: "Binance" },
+                cost_to_move_down_usd: 43747.2,
+                is_anomaly: false,
+                is_stale: false,
+              },
+            ],
+          })
+        : json([{ id: "binance", name: "Binance", trust_score: 10 }]),
+    );
+    const client = new CoinGeckoClient(
+      { COINGECKO_API_KEY: "k", COINGECKO_PLAN: "pro" },
+      { fetch: fetchImpl, sleep: noSleep },
+    );
+    const tickers = await client.coinTickers("pyth-network");
+    expect(String(fetchImpl.mock.calls[0]?.[0])).toContain("depth=true");
+    expect(tickers.data[0]?.cost_to_move_down_usd).toBe(43747.2);
+    expect(tickers.provenance.endpoint).toBe("coins/pyth-network/tickers");
+    expect((await client.exchanges()).data[0]?.trust_score).toBe(10);
+  });
+
   it("uses the demo base URL and header", async () => {
     const fetchImpl = vi.fn<typeof fetch>(async () => json({ solana: { usd: 123.45 } }));
     const client = new CoinGeckoClient(

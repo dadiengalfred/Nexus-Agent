@@ -79,6 +79,14 @@ const KNOWN_ERRORS: Record<string, [AuthErrorStatus, string]> = {
   over_email_send_rate_limit: [429, "Too many attempts; try again later"],
 };
 
+/**
+ * Supabase answers bad credentials with 400; 401 or 403 means it refused this server's own key
+ * (wrong or corrupted publishable key, wrong project). Reporting that as "wrong password" sends
+ * users after a problem only an operator can fix.
+ */
+const MISCONFIGURED = "Sign-in service misconfigured; contact the operator";
+const rejectsServer = (error: UpstreamError) => error.status === 401 || error.status === 403;
+
 // The role lives in app_metadata, which only the service key can write; users cannot grant it.
 const Claims = z.object({
   sub: z.string().min(1),
@@ -147,6 +155,7 @@ export function createSupabaseAuth(options: SupabaseAuthOptions): AuthGate {
     } catch (error) {
       if (error instanceof UpstreamError && error.kind === "http" && error.status !== undefined) {
         if (error.status === 429) throw new AuthError(429, "Too many attempts; try again later");
+        if (rejectsServer(error)) throw new AuthError(502, MISCONFIGURED);
         if (error.status < 500) {
           throw new AuthError(
             401,
@@ -241,6 +250,7 @@ export function createSupabaseAuth(options: SupabaseAuthOptions): AuthGate {
 function supabaseError(error: unknown, fallback: string): AuthError {
   if (error instanceof UpstreamError && error.kind === "http" && error.status !== undefined) {
     if (error.status === 429) return new AuthError(429, "Too many attempts; try again later");
+    if (rejectsServer(error)) return new AuthError(502, MISCONFIGURED);
     let parsed: z.infer<typeof SupabaseErrorBody> = {};
     try {
       parsed = SupabaseErrorBody.parse(JSON.parse(error.body ?? "{}"));
