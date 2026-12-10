@@ -9,3 +9,5 @@ coverage/
 .env
 .env.*
 !.env.example
+# Public API address for production web builds (no secrets in it)
+!apps/web/.env.production

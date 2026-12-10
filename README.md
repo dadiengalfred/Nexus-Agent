@@ -18,8 +18,8 @@ refuses to publish and says why.
 
 > Scores are conditional, structural risk assessments. They are not predictions or investment advice.
 
-This repository is also the shared backend for two separate entries, **Keel** and **Stratum**, which
-live in their own repositories. See [Related projects](#related-projects).
+We also built two separate entries, **Keel** and **Stratum**, in their own repositories. See
+[Related projects](#related-projects).
 
 ---
 
@@ -79,12 +79,10 @@ Solana token when it moves, without trusting an AI's memory.
 
 ## Screenshots
 
-> _Add 2 to 4 images to `docs/screenshots/` with these names, or change the paths below._
-
-|                                                                                       |                                                                                         |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| ![Overview: watchlist, risk and recent investigations](docs/screenshots/overview.png) | ![An investigation: score, evidence and tool trace](docs/screenshots/investigation.png) |
-| ![Alerts and the morning brief](docs/screenshots/alerts.png)                          | ![Gap scanner](docs/screenshots/gaps.png)                                               |
+|                                                                                          |                                                                                         |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| ![Overview: watchlist, risk and recent investigations](docs/screenshots/overview.png)    | ![An investigation: score, evidence and tool trace](docs/screenshots/investigation.png) |
+| ![All investigations, each with its score and hash](docs/screenshots/investigations.png) | ![Gap scanner: cross-pool price gaps after fees](docs/screenshots/gap-scanner.png)      |
 
 ---
 
@@ -307,7 +305,20 @@ This runs `api` (127.0.0.1:4000), `worker`, and `web` (the static dashboard, 127
 a TLS reverse proxy (Caddy or Nginx) in front. Set `PUBLIC_API_BASE` to the API's public URL before
 building `web`, and add the dashboard's origin to `API_CORS_ORIGINS`.
 
-The dashboard can also be deployed to Vercel from `apps/web`.
+### Where each part runs
+
+| Part                          | Runs on                                        | Address                                 |
+| ----------------------------- | ---------------------------------------------- | --------------------------------------- |
+| API and worker (the back end) | Our AWS server, in Docker, behind Caddy (TLS)  | https://34-229-223-86.sslip.io          |
+| Dashboard (the UI)            | Vercel, as a static site built from `apps/web` | https://nexus-agent-seven-pi.vercel.app |
+
+Vercel only hosts the dashboard. It builds `apps/web` into static files and runs no server code:
+the API and the worker never run on Vercel. Pushing to GitHub redeploys the dashboard only; the API
+and worker are updated on the server with `docker compose up -d --build`.
+
+The dashboard's production build reads the API address from `apps/web/.env.production`
+(`VITE_API_BASE`, a public URL). A `VITE_API_BASE` set in Vercel's settings takes priority. On
+Vercel, set the project's root directory to `apps/web`.
 
 ---
 
@@ -379,16 +390,16 @@ signed-in user (`Authorization: Bearer <token>` from `/v1/auth/login`). Only adm
 
 ## Related projects
 
-This monorepo holds the shared packages for two more products. Each is a **separate entry in a
-different track**, with its own repository, users and features:
+Two more products, each a **separate entry in a different track**, with its own repository, users
+and features:
 
 - [**Keel**](https://github.com/dadiengalfred/Keel) (Trading & Financial Markets): stress-tests one
   person's Solana wallet and compares holding against partial exits.
 - [**Stratum**](https://github.com/dadiengalfred/Stratum) (Analytics, Data & Media): public research
   on how a crash spreads between Solana tokens through shared holders, with a live early warning.
 
-They reuse the shared packages (HTTP client, CoinGecko and Helius clients, runtime, database), and
-they run from a `products/` folder inside this repository. Their READMEs explain how.
+Each one is self-contained: it carries its own copy of the general plumbing from this repository
+(HTTP client, CoinGecko and Helius clients, runtime, database) and installs and runs on its own.
 
 ---
 
