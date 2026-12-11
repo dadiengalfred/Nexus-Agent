@@ -13,7 +13,7 @@ refuses to publish and says why.
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Live app**        | https://nexus-agent-seven-pi.vercel.app (create an account on the sign-up page)         |
 | **Public API**      | https://34-229-223-86.sslip.io (try [`/health`](https://34-229-223-86.sslip.io/health)) |
-| **Demo video**      | _add the link here (3 minutes or less)_                                                 |
+| **Demo video**      | https://youtu.be/GzsM54Zd6I4                                                            |
 | **Hackathon track** | Long Tail: AI Agents                                                                    |
 
 > Scores are conditional, structural risk assessments. They are not predictions or investment advice.
