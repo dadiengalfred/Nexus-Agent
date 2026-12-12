@@ -77,6 +77,7 @@ const app = await buildApp({
     now: Date.now,
   },
   admin: { store: new AdminStore(sql), adminEmails: env.NEXUS_ADMIN_EMAILS, now: Date.now },
+  demoEmail: env.NEXUS_DEMO_EMAIL,
 });
 
 onShutdown(logger, async () => {

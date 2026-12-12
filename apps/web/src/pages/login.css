@@ -240,6 +240,24 @@
   text-decoration: underline;
 }
 
+.nx-login-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid oklch(from var(--accent) l c h / 45%);
+  border-radius: 999px;
+  background: oklch(from var(--accent) l c h / 12%);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.nx-login-demo:hover:not(:disabled) {
+  background: oklch(from var(--accent) l c h / 22%);
+}
+
 .nx-login .nx-spin {
   animation: nx-spin 1s linear infinite;
 }

@@ -20,6 +20,8 @@ export interface AppDeps {
   nexus?: NexusRouteDeps;
   /** Internal admin panel routes; omitted in tests that only cover the base app. */
   admin?: AdminRouteDeps;
+  /** Shared judge account whose password is public; it may not change it. */
+  demoEmail?: string | null;
 }
 
 type ProviderStatus =
@@ -93,6 +95,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.post("/v1/auth/password", async (request, reply) => {
     const user = await deps.auth.authenticate(request.headers.authorization);
     if (!user) return deny(reply, 401, "unauthorized", "Sign in to use Nexus");
+    if (deps.demoEmail && user.email?.toLowerCase() === deps.demoEmail) {
+      return deny(reply, 403, "forbidden", "The shared judge account's password can't be changed");
+    }
     const body = PasswordBody.safeParse(request.body);
     if (!body.success) {
       return deny(reply, 400, "bad_request", "The new password needs 8 or more characters");

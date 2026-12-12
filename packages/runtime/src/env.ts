@@ -140,6 +140,15 @@ export const apiEnvSchema = z.object({
   ),
   /** Bearer token for PUT /v1/settings. Unset = settings are read-only over the API. */
   NEXUS_ADMIN_TOKEN: env(z.string().trim().min(24).optional()),
+  /** Shared read-only judge account. Its password is public, so it may not be changed. */
+  NEXUS_DEMO_EMAIL: env(
+    z
+      .string()
+      .trim()
+      .toLowerCase()
+      .optional()
+      .transform((value) => value || null),
+  ),
   /**
    * Emails allowed into the internal admin panel. Every self-signup gets the `admin` role, so the
    * role alone cannot gate it. Blank = nobody.

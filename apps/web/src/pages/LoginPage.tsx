@@ -10,6 +10,10 @@ type Step = "email" | "password" | "confirm";
 
 const EMAIL = /^\S+@\S+\.\S+$/;
 
+// Shared read-only account for hackathon judges. Public on purpose: it is also in the README.
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL;
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD;
+
 function BlurFade({
   children,
   delay = 0,
@@ -415,6 +419,20 @@ export default function LoginPage({ initialMode = "signin" }: { initialMode?: Mo
               </div>
             )}
           </form>
+
+          {mode === "signin" && step === "email" && DEMO_EMAIL && DEMO_PASSWORD && (
+            <BlurFade delay={0.55}>
+              <button
+                type="button"
+                className="nx-login-demo"
+                disabled={busy}
+                onClick={() => finish(() => api.signIn(DEMO_EMAIL, DEMO_PASSWORD))}
+              >
+                {busy ? <Loader size={16} className="nx-spin" /> : <ArrowRight size={16} />}
+                Judging? Sign in with the judge account
+              </button>
+            </BlurFade>
+          )}
 
           <BlurFade delay={0.6}>
             <p className="nx-login-note">

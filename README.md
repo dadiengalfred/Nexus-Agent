@@ -11,7 +11,8 @@ refuses to publish and says why.
 
 |                     |                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------- |
-| **Live app**        | https://nexus-agent-seven-pi.vercel.app (create an account on the sign-up page)         |
+| **Live app**        | https://nexus-agent-seven-pi.vercel.app (one click: "Sign in with the judge account")   |
+| **Judge login**     | `judge@example.com` / `nexus-judge-2026` (read-only; or create your own account)        |
 | **Public API**      | https://213-199-32-40.sslip.io (try [`/health`](https://213-199-32-40.sslip.io/health)) |
 | **Demo video**      | https://youtu.be/GzsM54Zd6I4                                                            |
 | **Launch thread**   | https://x.com/dadiengalfred/status/2131193947745898825                                  |

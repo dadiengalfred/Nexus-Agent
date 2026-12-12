@@ -30,6 +30,7 @@ function setup(
   token: { status: number; body: unknown } = { status: 400, body: {} },
   signup: { status: number; body: unknown } = { status: 200, body: { id: "user-1" } },
   user: { status: number; body: unknown } = { status: 200, body: { id: "user-1" } },
+  demoEmail: string | null = null,
 ) {
   const fetchImpl = vi.fn<typeof fetch>(async (input) => {
     const url = String(input);
@@ -59,6 +60,7 @@ function setup(
     coingecko: { ping: async () => ({ gecko_says: "ok" }), plan: "demo" },
     helius: { getSlot: async () => 1, cluster: "mainnet" },
     auth,
+    demoEmail,
   });
   return { app, fetchImpl };
 }
@@ -233,6 +235,17 @@ describe("change password", () => {
     const res = await app.inject({ ...change, headers: bearer(await signedIn("admin")), payload });
     expect(res.statusCode).toBe(400);
     expect(res.json().error.message).toBe("Current password is wrong");
+  });
+
+  it("refuses for the shared judge account, without touching Supabase", async () => {
+    const { app, fetchImpl } = setup(undefined, undefined, undefined, "a@example.com");
+    const res = await (await app).inject({
+      ...change,
+      headers: bearer(await signedIn("viewer")),
+      payload,
+    });
+    expect(res.statusCode).toBe(403);
+    expect(fetchImpl.mock.calls.some(([url]) => String(url).endsWith("/auth/v1/user"))).toBe(false);
   });
 
   it("explains a reused password", async () => {

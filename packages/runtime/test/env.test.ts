@@ -85,7 +85,14 @@ describe("parseEnv", () => {
       API_PORT: 4000,
       API_CORS_ORIGINS: ["http://a.test", "http://b.test"],
       NEXUS_ADMIN_EMAILS: [],
+      NEXUS_DEMO_EMAIL: null,
     });
+  });
+
+  it("lowercases the judge account email", () => {
+    expect(
+      parseEnv(apiEnvSchema, { NEXUS_DEMO_EMAIL: " Judge@Example.com " }).NEXUS_DEMO_EMAIL,
+    ).toBe("judge@example.com");
   });
 
   it("lowercases and splits admin panel emails", () => {
