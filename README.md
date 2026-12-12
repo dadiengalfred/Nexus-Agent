@@ -12,7 +12,7 @@ refuses to publish and says why.
 |                     |                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------- |
 | **Live app**        | https://nexus-agent-seven-pi.vercel.app (create an account on the sign-up page)         |
-| **Public API**      | https://34-229-223-86.sslip.io (try [`/health`](https://34-229-223-86.sslip.io/health)) |
+| **Public API**      | https://213-199-32-40.sslip.io (try [`/health`](https://213-199-32-40.sslip.io/health)) |
 | **Demo video**      | https://youtu.be/GzsM54Zd6I4                                                            |
 | **Launch thread**   | https://x.com/dadiengalfred/status/2131193947745898825                                  |
 | **Hackathon track** | Long Tail: AI Agents                                                                    |
@@ -310,7 +310,7 @@ building `web`, and add the dashboard's origin to `API_CORS_ORIGINS`.
 
 | Part                          | Runs on                                        | Address                                 |
 | ----------------------------- | ---------------------------------------------- | --------------------------------------- |
-| API and worker (the back end) | Our AWS server, in Docker, behind Caddy (TLS)  | https://34-229-223-86.sslip.io          |
+| API and worker (the back end) | Our own server, in Docker, behind Caddy (TLS)  | https://213-199-32-40.sslip.io          |
 | Dashboard (the UI)            | Vercel, as a static site built from `apps/web` | https://nexus-agent-seven-pi.vercel.app |
 
 Vercel only hosts the dashboard. It builds `apps/web` into static files and runs no server code:
@@ -346,7 +346,7 @@ All settings live in `.env` (template: `.env.example`, no real keys). The main o
 
 ## API reference
 
-Base URL: `https://34-229-223-86.sslip.io`. Everything except `/health` and `/v1/auth/*` needs a
+Base URL: `https://213-199-32-40.sslip.io`. Everything except `/health` and `/v1/auth/*` needs a
 signed-in user (`Authorization: Bearer <token>` from `/v1/auth/login`). Only admins can send
 `POST` or `PUT` requests.
 
