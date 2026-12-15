@@ -9,19 +9,17 @@ happens if its biggest holders sell, and has an LLM write up the findings. Every
 writes must point to a piece of evidence Nexus actually fetched. If the evidence is too thin, Nexus
 refuses to publish and says why.
 
-|                     |                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------- |
-| **Live app**        | https://nexus-agent-seven-pi.vercel.app (one click: "Sign in with the judge account")   |
-| **Judge login**     | `judge@example.com` / `nexus-judge-2026` (read-only; or create your own account)        |
-| **Public API**      | https://213-199-32-40.sslip.io (try [`/health`](https://213-199-32-40.sslip.io/health)) |
-| **Demo video**      | https://youtu.be/GzsM54Zd6I4                                                            |
-| **Launch thread**   | https://x.com/dadiengalfred/status/2131193947745898825                                  |
-| **Hackathon track** | Long Tail: AI Agents                                                                    |
+|                      |                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| **Live app**         | https://nexus-agent-seven-pi.vercel.app (one click: "Sign in with the judge account")   |
+| **Judge login**      | `judge@example.com` / `nexus-judge-2026` (read-only; or create your own account)        |
+| **Public API**       | https://213-199-32-40.sslip.io (try [`/health`](https://213-199-32-40.sslip.io/health)) |
+| **Telegram channel** | https://t.me/nexuscoingeckoagent (live alerts and the daily brief, posted by the bot)   |
+| **Demo video**       | https://youtu.be/GzsM54Zd6I4                                                            |
+| **Launch thread**    | https://x.com/dadiengalfred/status/2131193947745898825                                  |
+| **Hackathon track**  | Long Tail: AI Agents                                                                    |
 
 > Scores are conditional, structural risk assessments. They are not predictions or investment advice.
-
-We also built two separate entries, **Keel** and **Stratum**, in their own repositories. See
-[Related projects](#related-projects).
 
 ---
 
@@ -31,17 +29,17 @@ We also built two separate entries, **Keel** and **Stratum**, in their own repos
 2. [Words used on this page](#words-used-on-this-page)
 3. [Screenshots](#screenshots)
 4. [What the agent does, step by step](#what-the-agent-does-step-by-step)
-5. [What you can do in the dashboard](#what-you-can-do-in-the-dashboard)
-6. [How CoinGecko API is used](#how-coingecko-api-is-used)
-7. [How Solana is used](#how-solana-is-used)
-8. [How the AI is kept honest](#how-the-ai-is-kept-honest)
-9. [What was built during the hackathon](#what-was-built-during-the-hackathon)
-10. [Run it yourself](#run-it-yourself)
-11. [Deploy](#deploy)
-12. [Configuration](#configuration)
-13. [API reference](#api-reference)
-14. [Project layout](#project-layout)
-15. [Related projects](#related-projects)
+5. [How every number is calculated](#how-every-number-is-calculated)
+6. [What you can do in the dashboard](#what-you-can-do-in-the-dashboard)
+7. [How CoinGecko API is used](#how-coingecko-api-is-used)
+8. [How Solana is used](#how-solana-is-used)
+9. [How the AI is kept honest](#how-the-ai-is-kept-honest)
+10. [What was built during the hackathon](#what-was-built-during-the-hackathon)
+11. [Run it yourself](#run-it-yourself)
+12. [Deploy](#deploy)
+13. [Configuration](#configuration)
+14. [API reference](#api-reference)
+15. [Project layout](#project-layout)
 16. [Data attribution](#data-attribution)
 
 ---
@@ -65,17 +63,17 @@ Solana token when it moves, without trusting an AI's memory.
 
 ## Words used on this page
 
-| Word                    | Meaning                                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Watchlist**           | The tokens Nexus follows (JUP, JTO, PYTH, BONK, WIF, ORCA, POPCAT and MEW to start).                                                                                     |
-| **Shock**               | A sudden drop: price down 15% or liquidity down 25% within 15 minutes. It triggers an investigation at once.                                                             |
-| **Investigation (run)** | One full pass of the agent on one token: collect evidence, score, model, write up, check, publish.                                                                       |
-| **Evidence**            | Each piece of data the agent fetched, stored with an ID, its source, endpoint and fetch time.                                                                            |
-| **Risk score (0–100)**  | A fixed formula over five measures: holder concentration, liquidity, volatility, sell pressure and turnover. The AI never sets it. Low below 30, medium 30–59, high 60+. |
-| **Coverage**            | How much of the data the score needs was actually available. Below 50%, Nexus abstains.                                                                                  |
-| **Stress scenario**     | A model, not an observation: "if the top 10 holders sold 10% of their tokens into today's pools, the price would fall about X%".                                         |
-| **Abstain**             | Nexus declines to publish an assessment, and says why (too little data, or the AI's write-up failed the checks).                                                         |
-| **Gap**                 | The same token priced differently in two pools, after fees.                                                                                                              |
+| Word                    | Meaning                                                                                                                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Watchlist**           | The tokens Nexus follows (JUP, JTO, PYTH, BONK, WIF, ORCA, POPCAT and MEW to start).                                                                                                                                                                               |
+| **Shock**               | A sudden drop: price down 15% or liquidity down 25% within 15 minutes. It triggers an investigation at once.                                                                                                                                                       |
+| **Investigation (run)** | One full pass of the agent on one token: collect evidence, score, model, write up, check, publish.                                                                                                                                                                 |
+| **Evidence**            | Each piece of data the agent fetched, stored with an ID, its source, endpoint and fetch time.                                                                                                                                                                      |
+| **Risk score (0–100)**  | A fixed formula over five measures: holder concentration, liquidity, volatility, sell pressure and turnover. The AI never sets it. Low below 30, medium 30–59, high 60+. The full formula is in [How every number is calculated](#how-every-number-is-calculated). |
+| **Coverage**            | The share of the score's points that are backed by real data. Below 50%, Nexus abstains.                                                                                                                                                                           |
+| **Stress scenario**     | A model, not an observation: "if the top 10 holders sold 10% of their tokens into today's pools, the price would fall about X%".                                                                                                                                   |
+| **Abstain**             | Nexus declines to publish an assessment, and says why (too little data, or the AI's write-up failed the checks).                                                                                                                                                   |
+| **Gap**                 | The same token priced differently in two pools, after fees.                                                                                                                                                                                                        |
 
 ---
 
@@ -128,7 +126,281 @@ Alongside investigations, the worker also:
 - **raises alerts** for shocks, for risk scores that jump by 15 points or more, and for scores that
   move into the high band;
 - **writes a morning brief** every day (06:00 UTC by default);
-- **sends alerts and the brief to Telegram**, if a bot is configured.
+- **sends alerts and the brief to Telegram**, if a bot is configured. The live deployment posts to
+  the public channel [Nexus Agent](https://t.me/nexuscoingeckoagent) (over 100 alerts since 9 Dec).
+
+---
+
+## How every number is calculated
+
+Nothing below is decided by the AI. Each number comes from a fixed formula in
+[`packages/nexus/src`](packages/nexus/src), so the same inputs always give the same output. The
+weights and thresholds are stored settings (table `nexus_settings`) that an admin can change in the
+dashboard. The values shown here are the defaults, and they are also what the live deployment uses.
+
+### 1. The shock detector
+
+Every minute the worker reads each watched token's price and DEX liquidity from CoinGecko. For each
+token it then compares the newest reading with a **baseline**: the reading from one window earlier.
+
+```math
+\text{change}\,\% = \frac{\text{now} - \text{baseline}}{\text{baseline}} \times 100
+```
+
+| Rule                     | Value                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| Window                   | 15 minutes                                                                                    |
+| Baseline age             | Between 15 and 25 minutes old (the window plus up to 10 minutes of slack). Otherwise skipped. |
+| **Price shock**          | price change ≤ **−15%**                                                                       |
+| **Liquidity shock**      | liquidity change ≤ **−25%**                                                                   |
+| Duplicate protection     | At most one event per token, per kind, per 15-minute bucket (`floor(now / 15 min)`).          |
+| Missing or zero baseline | No change is computed, so no shock can fire.                                                  |
+
+A shock queues an investigation of that token at once and raises a shock alert.
+
+### 2. The five inputs
+
+An investigation first collects evidence, then reads these inputs from it:
+
+| Input            | Where it comes from                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Top-10 share (%) | Solana RPC: `getTokenLargestAccounts` summed over the 10 largest accounts, divided by `getTokenSupply`.  |
+| Liquidity (USD)  | CoinGecko onchain token: `total_reserve_in_usd` (all of the token's DEX pools together).                 |
+| Market cap (USD) | CoinGecko onchain token.                                                                                 |
+| 24h price change | The token's top pool: the first pool CoinGecko's pools endpoint returns (`price_change_percentage.h24`). |
+| Buys, sells      | The same pool's 24h buy and sell transaction counts.                                                     |
+| 24h volume (USD) | CoinGecko onchain token.                                                                                 |
+
+The top-10 share is computed on raw integer amounts (`bigint`), never as floating point:
+
+```math
+\text{top10\_share} = \frac{\left\lfloor \dfrac{\sum_{i=1}^{10} \text{balance}_i \times 10\,000}{\text{supply}} \right\rfloor}{100}
+```
+
+That gives a percentage with two decimals, exact to the last unit of the token.
+
+### 3. The risk score (0–100)
+
+The score adds up points from five measures. Each measure has a **weight** (its maximum points) and
+a **range**. At the "safe" end of the range it scores 0 points, at the "risky" end it scores its full
+weight, and in between it scales in a straight line. Outside the range it is capped.
+
+The scaling function used everywhere is:
+
+```math
+\text{ramp}(v, \text{from}, \text{to}) = \min\!\left(1,\ \max\!\left(0,\ \frac{v - \text{from}}{\text{to} - \text{from}}\right)\right)
+```
+
+It also works for ranges that run backwards (`from` larger than `to`), which the liquidity measure
+uses, because less liquidity is riskier.
+
+| Measure           | What is measured                    |  Weight | Range (0 points → full points) | Points                                        |
+| ----------------- | ----------------------------------- | ------: | ------------------------------ | --------------------------------------------- |
+| **Concentration** | top-10 share of supply, %           |      30 | 20% → 80%                      | `ramp(share, 20, 80) × 30`                    |
+| **Liquidity**     | liquidity ÷ market cap × 100, %     |      25 | 5% → 0.2% (log scale)          | `ramp(log10(ratio), log10 5, log10 0.2) × 25` |
+| **Volatility**    | 24h price change of the top pool, % |      20 | 0% → 25%                       | `ramp(move, 0, 25) × 20`                      |
+| **Sell pressure** | sells ÷ (buys + sells) × 100, %     |      15 | 50% → 75%                      | `ramp(sell share, 50, 75) × 15`               |
+| **Turnover**      | 24h volume ÷ liquidity, times       |      10 | 1× → 10×                       | `ramp(turnover, 1, 10) × 10`                  |
+|                   |                                     | **100** |                                |                                               |
+
+Details of each measure:
+
+- **Liquidity is on a log scale**, because depth matters in orders of magnitude: going from 5% to
+  0.5% of market cap is as bad as going from 0.5% to 0.05%. A ratio of 0 or less scores the full 25
+  points.
+- **Volatility counts falls fully and rises at half weight.** A 10% fall counts as a move of 10; a
+  10% rise counts as a move of 10 × 0.5 = 5.
+
+  ```math
+  \text{move} = \begin{cases} -\Delta & \text{if } \Delta < 0 \\ 0.5 \times \Delta & \text{if } \Delta \ge 0 \end{cases}
+  ```
+- **Sell pressure needs at least 20 trades** in 24 hours. With fewer, the share is too noisy and the
+  measure counts as missing.
+- **Turnover** above 1× means the pool's whole liquidity changed hands more than once in a day,
+  which is typical of churn and speculative trading.
+
+**Combining the measures.** A measure whose data is missing gives no points and is also taken out of
+the maximum, so missing data never counts as safe:
+
+```math
+\text{score} = \operatorname{round}\!\left(100 \times \frac{\sum_{\text{measures with data}} \text{points}}{\sum_{\text{measures with data}} \text{weight}}\right)
+\qquad
+\text{coverage} = \frac{\sum_{\text{measures with data}} \text{weight}}{100}
+```
+
+Each measure's points are rounded to two decimals before they are added up.
+
+**Bands:**
+
+| Band   | Score  |
+| ------ | ------ |
+| LOW    | 0–29   |
+| MEDIUM | 30–59  |
+| HIGH   | 60–100 |
+
+**Worked example.** A token with top-10 share 45%, liquidity $2M, market cap $100M, top pool −8% in
+24h, 600 buys and 900 sells, and $6M volume:
+
+| Measure       | Input             | Calculation                                                                     | Points                        |
+| ------------- | ----------------- | ------------------------------------------------------------------------------- | ----------------------------- |
+| Concentration | 45%               | (45 − 20) ÷ (80 − 20) = 0.417 → × 30                                            | 12.50                         |
+| Liquidity     | 2M ÷ 100M = 2%    | (log 2 − log 5) ÷ (log 0.2 − log 5) = (0.301 − 0.699) ÷ (−1.398) = 0.285 → × 25 | 7.12                          |
+| Volatility    | −8% → move 8      | 8 ÷ 25 = 0.32 → × 20                                                            | 6.40                          |
+| Sell pressure | 900 ÷ 1,500 = 60% | (60 − 50) ÷ 25 = 0.4 → × 15                                                     | 6.00                          |
+| Turnover      | 6M ÷ 2M = 3×      | (3 − 1) ÷ 9 = 0.222 → × 10                                                      | 2.22                          |
+| **Total**     |                   | 34.24 ÷ 100 × 100                                                               | **34**, MEDIUM, coverage 100% |
+
+If the holder data had failed, concentration would drop out: 21.74 points out of 70 possible gives a
+score of 31 with 70% coverage.
+
+### 4. Abstaining
+
+An investigation is published only if all of these hold. Otherwise it is stored as **abstained**,
+with the reason shown:
+
+1. coverage ≥ **50%**;
+2. the stress scenarios could run (they need a price, liquidity and holder data);
+3. the AI submitted findings that pass validation (section 8).
+
+The score is still shown on an abstained run. Only the written assessment is held back.
+
+### 5. Stress scenarios ("what if the top holders sell")
+
+All of a token's DEX liquidity is treated as **one constant-product pool** (the `x · y = k` rule
+used by most DEXes), with half its USD value on each side:
+
+```math
+y = \frac{\text{liquidity}}{2} \ \ (\text{USD side}) \qquad x = \frac{y}{P} \ \ (\text{token side}) \qquad k = x \cdot y
+```
+
+where `P` is the current price. A scenario sells a share **α** of the top-10 accounts' tokens `T`
+into that pool all at once:
+
+```math
+d = \alpha \cdot T \qquad x' = x + d \qquad y' = \frac{k}{x'} \qquad P' = \frac{y'}{x'} = P\left(\frac{x}{x + d}\right)^{2}
+```
+
+| Output         | Formula                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| Price impact   | `(P' − P) ÷ P × 100`, shown no lower than −99.99% (a constant-product price never reaches zero) |
+| Sale value     | `d × P` (at today's price)                                                                      |
+| Proceeds       | `y − y'` (what the sellers would actually get)                                                  |
+| Liquidity left | `2 × y'`                                                                                        |
+
+Nexus runs **α = 0** (the baseline, no one sells), **α = 0.1** and **α = 0.3**. It also reports
+how big a sale moves the price exactly 10%:
+
+```math
+\left(\frac{x}{x + d}\right)^{2} = 1 - 0.1 \;\Rightarrow\; d_{10\%} = x\left(\frac{1}{\sqrt{0.9}} - 1\right) \approx 0.0541\,x \qquad \text{in USD: } d_{10\%} \times P
+```
+
+**Worked example.** Price $1, liquidity $2M, top-10 accounts hold 5M tokens. Then y = $1M and
+x = 1M tokens.
+
+| α   | Tokens sold | x'   | y'       | Price after | Impact |
+| --- | ----------- | ---- | -------- | ----------- | ------ |
+| 0   | 0           | 1M   | $1M      | $1.00       | 0%     |
+| 0.1 | 0.5M        | 1.5M | $666,667 | $0.444      | −55.6% |
+| 0.3 | 1.5M        | 2.5M | $400,000 | $0.160      | −84.0% |
+
+A $54,093 sale would move this token's price by 10%.
+
+These are conditional models, not forecasts. Real liquidity is split across pools, routed, partly
+concentrated-liquidity, and arbitraged, and the largest accounts may be pools, exchanges or locked
+vesting rather than independent sellers. Every result carries these assumptions.
+
+### 6. Position check
+
+For a position of `A` dollars, using the same pool (`y = liquidity ÷ 2`, `x = y ÷ P`) and a flat
+**0.3%** swap fee `f`:
+
+| Quantity                      | Formula                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Tokens received on a buy      | `t = x · A(1 − f) ÷ (y + A(1 − f))`                                                                                |
+| Entry cost                    | `(A − t·P) ÷ A × 100`                                                                                              |
+| Price after the buy           | `(y + A(1 − f))² ÷ (x · y)`                                                                                        |
+| Exit proceeds                 | sell `s = A ÷ P` tokens: `y · s(1 − f) ÷ (x + s(1 − f))`                                                           |
+| Exit cost                     | `(A − proceeds) ÷ A × 100`                                                                                         |
+| Price after the sale          | `x · y ÷ (x + s(1 − f))²`                                                                                          |
+| Round trip                    | buy, let arbitrage bring the pool back to today's price, then sell the `t` tokens: `y · t(1 − f) ÷ (x + t(1 − f))` |
+| Largest buy for slippage `s`  | `y · s` (fee not included)                                                                                         |
+| Largest sale for slippage `s` | `y · s ÷ (1 − s)` (fee not included)                                                                               |
+
+The size table is shown for slippage of 1%, 2% and 5%. The "largest size" formulas come from the
+average fill price: buying `A` dollars fills on average `A ÷ y` above the price, and selling `s`
+tokens fills `s ÷ (x + s)` below it.
+
+The round trip deliberately does not sell back into the pool the buy just moved, because that would
+recover your own price impact, which real markets (arbitrage bots) do not allow.
+
+Liquidity grade: exit cost under **1%** is _deep_, under **5%** _moderate_, otherwise _thin_. If the
+token has a recent investigation, the page also shows the position's value after the α = 0.3
+scenario: `A × (1 + impact ÷ 100)`.
+
+### 7. Gap scanner
+
+Every 2 minutes, for each token, the scanner takes the token's CoinGecko pools and keeps only pools
+with at least **$10,000** in reserves and at least **100 trades** in 24 hours. The fee is read from
+the pool's name when it ends in a percentage (for example "0.05%"), otherwise 0.3% is assumed.
+
+It compares the **cheapest** pool (A, buy there) with the **dearest** pool (B, sell there):
+
+```math
+\text{gross gap}\,\% = \left(\frac{P_B}{P_A} - 1\right) \times 100
+\qquad
+\text{net gap}\,\% = \left(\frac{P_B\,(1 - f_B)(1 - f_A)}{P_A} - 1\right) \times 100
+```
+
+The net gap is what is left after paying both fees on a very small trade. If it is positive, some
+trade size makes a profit. Each pool is modeled as constant-product with half its reserve on each
+side. Spending `q` dollars:
+
+```math
+\text{tokens} = \frac{x_A \cdot q(1 - f_A)}{y_A + q(1 - f_A)}
+\qquad
+\text{profit}(q) = \frac{y_B \cdot \text{tokens}(1 - f_B)}{x_B + \text{tokens}(1 - f_B)} - q
+```
+
+Profit first rises with size, then falls as slippage eats the gap. A ternary search (100 steps over
+`0 … y_A`) finds the size with the highest profit.
+
+A gap **alert** fires when the best trade is profitable (more than $0.01), the net gap is at least
+**1%**, and the modeled profit is at least **$1** (both thresholds are settings). The alert is a
+_warning_ when the net gap is at least twice the threshold, otherwise a _notice_. Network fees and
+converting into each pool's quote token are not included.
+
+### 8. Checking the AI's write-up
+
+Before anything is published:
+
+| Check                    | Rule                                                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Every claim is sourced   | Each observation, hypothesis and counter-evidence cites evidence IDs, and every ID must exist in this run.                       |
+| Scenarios are used       | At least one claim cites the stress-scenario evidence.                                                                           |
+| No predictions or advice | Text matching `guarantee(d)`, `certain(ly) to`, `will crash / pump / moon / dump / collapse`, `buy now`, `sell now` is rejected. |
+| Tool arguments           | Parsed and validated with zod before any tool runs.                                                                              |
+
+A failed check is sent back to the model with the list of problems, and it gets one more try. If
+the second submission also fails, the run abstains.
+
+The published assessment is fingerprinted:
+
+```math
+\text{hash} = \operatorname{SHA\text{-}256}(\text{canonical JSON of the assessment})
+```
+
+Canonical JSON sorts the keys, so the same assessment always gives the same hash. Changing one word
+changes the hash.
+
+### 9. Alert rules
+
+| Alert     | Fires when                                                                                                                                                                                                                           | Severity          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| **Shock** | the detector finds a price drop ≥ 15% or a liquidity drop ≥ 25% in 15 minutes (section 1)                                                                                                                                            | warning           |
+| **Risk**  | the score moves into HIGH (previous < 60 ≤ new)                                                                                                                                                                                      | warning           |
+| **Risk**  | the score rises by **15 points or more** since the token's previous investigation                                                                                                                                                    | notice            |
+| **Gap**   | section 7                                                                                                                                                                                                                            | notice or warning |
+| **Brief** | once a day at 06:00 UTC: the last 24 hours as plain facts (runs, scores, price and liquidity moves, gaps, alerts), computed in code. An optional short AI intro is dropped unless every number in it already appears in those facts. | info              |
 
 ---
 
@@ -187,8 +459,9 @@ Nexus only reads. It never asks for a signature or builds a transaction.
 
 ## How the AI is kept honest
 
-- **The score is not the AI's.** It comes from a fixed formula, so the same data always gives the
-  same score.
+- **The score is not the AI's.** It comes from a fixed formula (written out in
+  [How every number is calculated](#how-every-number-is-calculated)), so the same data always gives
+  the same score.
 - **Read-only tools.** The AI can only fetch data and run the stress model; it cannot invent
   inputs. Tool arguments are validated with zod.
 - **Cite or be rejected.** Every claim must reference evidence IDs that exist in this run.
@@ -202,14 +475,7 @@ Nexus only reads. It never asks for a signature or builds a transaction.
 
 ## What was built during the hackathon
 
-Everything in this repository was built from 1 Dec 2026 onwards (first commit 9 Dec).
-
-One thing is reused: the dashboard's **visual design and layout components** were adapted from our
-own earlier bounty project,
-[Autonomous-Agent-Bounty-OOBE-x-Ace-Data-Cloud](https://github.com/dadiengalfred/Autonomous-Agent-Bounty-OOBE-x-Ace-Data-Cloud).
-Its data, agent and backend were not reused.
-
-**New for this hackathon:**
+Everything in this repository was built from 1 Dec 2026 onwards (first commit 9 Dec):
 
 - the agent: shock detector, scheduler and queue, evidence tools, LLM tool loop, validation and
   abstention;
@@ -386,22 +652,7 @@ signed-in user (`Authorization: Bearer <token>` from `/v1/auth/login`). Only adm
 | `packages/cache`     | Upstash Redis client (optional; not needed to run the apps)                                |
 | `packages/auth`      | Supabase sign-in                                                                           |
 | `packages/runtime`   | Env validation, logging, graceful shutdown                                                 |
-| `supabase/`          | Local Supabase config and SQL migrations (Keel's and Stratum's tables included)            |
-
----
-
-## Related projects
-
-Two more products, each a **separate entry in a different track**, with its own repository, users
-and features:
-
-- [**Keel**](https://github.com/dadiengalfred/Keel) (Trading & Financial Markets): stress-tests one
-  person's Solana wallet and compares holding against partial exits.
-- [**Stratum**](https://github.com/dadiengalfred/Stratum) (Analytics, Data & Media): public research
-  on how a crash spreads between Solana tokens through shared holders, with a live early warning.
-
-Each one is self-contained: it carries its own copy of the general plumbing from this repository
-(HTTP client, CoinGecko and Helius clients, runtime, database) and installs and runs on its own.
+| `supabase/`          | Local Supabase config and SQL migrations                                                   |
 
 ---
 
